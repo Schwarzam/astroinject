@@ -167,6 +167,7 @@ class PostgresConnectionManager:
         except Exception as e:
             conn.rollback()
             control.critical(f"COPY insert failed: {e}")
+            raise
         finally:
             self.release_connection(conn)
     
@@ -199,6 +200,7 @@ class PostgresConnectionManager:
         except Exception as e:
             conn.rollback()
             control.critical(f"COPY insert failed: {e}")
+            raise
         finally:
             self.release_connection(conn)
     

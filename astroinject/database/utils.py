@@ -6,7 +6,10 @@ def infer_pg_type(value):
     if str(value) == 'masked' or str(value) == 'nan' or '--' in str(value):
         return "TEXT"  # Default to TEXT for masked or invalid values
     
-    if isinstance(value, (np.uint8, np.uint16, np.uint32, np.uint64)):
+    # bool is a subclass of int, so it must be checked first.
+    if isinstance(value, (np.bool_, bool)):
+        return "BOOLEAN"
+    elif isinstance(value, (np.uint8, np.uint16, np.uint32, np.uint64)):
         return "BIGINT"  # PostgreSQL não tem tipo unsigned, então use BIGINT para segurança
     elif isinstance(value, (np.int8, np.int16, np.int32, np.int64, int)):
         if abs(value) > 2_147_483_647:  # PostgreSQL INTEGER limit
@@ -17,8 +20,6 @@ def infer_pg_type(value):
         return "FLOAT4"
     elif isinstance(value, np.float64):
         return "FLOAT8"
-    elif isinstance(value, (np.bool_, bool)):
-        return "BOOLEAN"
     elif isinstance(value, str):
         return "TEXT"
     if isinstance(value, np.ndarray):  # Multi-dimensional columns

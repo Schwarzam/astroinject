@@ -29,9 +29,15 @@ def vectorized_string_to_array(column_data):
 
 def convert_str_arrays_to_arrays(table):
     for col in table.colnames:
+        # Scalar values from object columns may be plain Python objects
+        # (bool, float, etc.) and therefore do not necessarily have dtype.
+        if table[col].dtype.kind not in "OU":
+            continue
+
         fv = first_valid_index(table[col])
-        
-        if np.issubdtype(table[col][fv].dtype, str) and "{" in table[col][fv]:
+        value = table[col][fv]
+
+        if isinstance(value, (str, np.str_)) and "{" in value:
             table[col] = vectorized_string_to_array(table[col])
     
     return table
